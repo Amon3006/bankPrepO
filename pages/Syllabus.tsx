@@ -33,8 +33,19 @@ export const Syllabus: React.FC<SyllabusProps> = ({ data, onUpdate }) => {
 
     const handleSubjectDelete = async (e: React.MouseEvent, id: string) => {
         e.stopPropagation();
-        // TODO: Implement API
-        alert("Delete Subject API not implemented yet");
+        if (window.confirm('Delete this subject and all its topics?')) {
+            const newData = { ...data };
+            newData.syllabus = data.syllabus.filter(s => s.id !== id);
+            onUpdate(newData); // Optimistic UI update
+
+            try {
+                await api.data.deleteSubject(id);
+            } catch (error) {
+                console.error("Failed to delete subject", error);
+                onUpdate(data); // Revert
+                alert("Failed to delete subject");
+            }
+        }
     };
 
     const handleTopicAdd = async (subjectId: string) => {
@@ -43,8 +54,22 @@ export const Syllabus: React.FC<SyllabusProps> = ({ data, onUpdate }) => {
     };
 
     const handleTopicDelete = async (subjectId: string, topicId: string) => {
-        // TODO: Implement API
-        alert("Delete Topic API not implemented yet");
+        if (window.confirm('Delete this topic?')) {
+            const newData = JSON.parse(JSON.stringify(data));
+            const subject = newData.syllabus.find((s: Subject) => s.id === subjectId);
+            if (subject) {
+                subject.topics = subject.topics.filter((t: any) => t.id !== topicId);
+                onUpdate(newData); // Optimistic
+
+                try {
+                    await api.data.deleteTopic(topicId);
+                } catch (error) {
+                    console.error("Failed to delete topic", error);
+                    onUpdate(data); // Revert
+                    alert("Failed to delete topic");
+                }
+            }
+        }
     };
 
     const updateTopic = async (subjectId: string, topicId: string, field: 'completed' | 'prelimsRevisions' | 'mainsRevisions', value: any) => {

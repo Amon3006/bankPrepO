@@ -56,6 +56,22 @@ export const api = {
             });
             return res.json();
         },
+        deleteTopic: async (id: string) => {
+            const res = await fetch(`${API_URL}/data/topics/${id}`, {
+                method: 'DELETE',
+                headers: getHeaders()
+            });
+            if (!res.ok) throw new Error('Failed to delete topic');
+            return res.json();
+        },
+        deleteSubject: async (id: string) => {
+            const res = await fetch(`${API_URL}/data/subjects/${id}`, {
+                method: 'DELETE',
+                headers: getHeaders()
+            });
+            if (!res.ok) throw new Error('Failed to delete subject');
+            return res.json();
+        },
         addTask: async (title: string, date: string) => {
             const res = await fetch(`${API_URL}/data/tasks`, {
                 method: 'POST',

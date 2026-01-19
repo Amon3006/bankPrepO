@@ -72,6 +72,36 @@ router.patch('/topics/:id', async (req: Request, res: Response) => {
     }
 });
 
+// Delete Topic
+router.delete('/topics/:id', async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    try {
+        await prisma.topic.delete({
+            where: { id }
+        });
+        res.json({ message: 'Topic deleted' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to delete topic' });
+    }
+});
+
+// Delete Subject
+router.delete('/subjects/:id', async (req: Request, res: Response) => {
+    const id = req.params.id as string;
+    try {
+        // Delete related topics first (if not handled by DB cascade)
+        await prisma.topic.deleteMany({
+            where: { subjectId: id }
+        });
+        await prisma.subject.delete({
+            where: { id }
+        });
+        res.json({ message: 'Subject deleted' });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to delete subject' });
+    }
+});
+
 // Add Task
 router.post('/tasks', async (req: Request, res: Response) => {
     const userId = (req as any).user.userId;
