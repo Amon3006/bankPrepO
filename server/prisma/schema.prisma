@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  username     String        @unique
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  // Relations
+  subjects     Subject[]
+  scores       MockTestScore[]
+  tasks        StudyTask[]
+}
+
+model Subject {
+  id        String   @id @default(uuid())
+  name      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  topics    Topic[]
+}
+
+model Topic {
+  id               String   @id @default(uuid())
+  name             String
+  completed        Boolean  @default(false)
+  prelimsRevisions Int      @default(0)
+  mainsRevisions   Int      @default(0)
+  subjectId        String
+  subject          Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model MockTestScore {
+  id            String   @id @default(uuid())
+  date          DateTime
+  provider      String
+  totalMarks    Float
+  obtainedMarks Float
+  percentile    Float
+  // Storing section scores as JSON string since SQLite doesn't support JSON type natively in all versions/ORMs easily,
+  // but Prisma handles JSON on SQLite. Let's use simple fields for now to match the strict types or JSON.
+  // Actually, for SQLite with Prisma, JSON type is supported.
+  sectionScores String   // JSON string: { quant: number, reasoning: number... }
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+}
+
+model StudyTask {
+  id        String   @id @default(uuid())
+  title     String
+  date      DateTime
+  completed Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
